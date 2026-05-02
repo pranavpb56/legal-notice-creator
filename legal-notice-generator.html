@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalDraft.in — AI Legal Notice Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0D0D0D;
+  --paper: #F7F4EF;
+  --cream: #EDE8DF;
+  --accent: #C41E3A;
+  --gold: #B8860B;
+  --muted: #6B6560;
+  --border: #D4CEC5;
+  --white: #FFFFFF;
+  --success: #1A5C38;
+  --code: #F0EBE3;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--ink);
+  padding: 0 5%;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; color: var(--white); letter-spacing: 0.02em;
+}
+.nav-logo span { color: var(--accent); }
+.nav-badge {
+  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold); border: 1px solid rgba(184,134,11,0.4);
+  padding: 3px 10px; border-radius: 2px;
+}
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  background: var(--ink);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  padding: 80px 5% 60px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '§';
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-size: 40vw; color: rgba(255,255,255,0.02);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none; line-height: 1;
+}
+.hero-eyebrow {
+  font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: ''; width: 30px; height: 1px; background: var(--accent);
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 700; color: var(--white); line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-sub {
+  font-size: 1rem; color: rgba(255,255,255,0.55);
+  max-width: 520px; line-height: 1.8; margin-bottom: 3rem; font-weight: 300;
+}
+.hero-stats {
+  display: flex; gap: 3rem; margin-bottom: 3rem; flex-wrap: wrap; justify-content: center;
+}
+.hero-stat { text-align: center; }
+.hero-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; color: var(--white); line-height: 1;
+}
+.hero-stat-num span { color: var(--accent); }
+.hero-stat-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--white);
+  padding: 0.9rem 2.5rem;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.85rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border: none; cursor: pointer; border-radius: 2px;
+  transition: all 0.3s; text-decoration: none; display: inline-block;
+}
+.btn-primary:hover { background: #a01830; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(196,30,58,0.35); }
+
+/* ─── HOW IT WORKS ─── */
+.how { padding: 6rem 5%; background: var(--cream); }
+.section-eyebrow {
+  font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 0.8rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 600;
+  color: var(--ink); margin-bottom: 3rem; line-height: 1.2;
+}
+.section-title em { font-style: italic; color: var(--accent); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; }
+.step {
+  padding: 2rem; border: 1px solid var(--border);
+  background: var(--white); margin: -0.5px;
+  transition: background 0.2s;
+}
+.step:hover { background: var(--paper); }
+.step-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem; color: var(--accent); opacity: 0.3;
+  line-height: 1; margin-bottom: 1rem; font-weight: 700;
+}
+.step h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
+.step p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+/* ─── NOTICE TYPES ─── */
+.types { padding: 6rem 5%; background: var(--paper); }
+.types-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; background: var(--border); }
+.type-card {
+  background: var(--white); padding: 1.5rem;
+  cursor: pointer; transition: all 0.2s;
+  border: 2px solid transparent;
+}
+.type-card:hover { background: var(--paper); }
+.type-card.selected { border-color: var(--accent); background: rgba(196,30,58,0.04); }
+.type-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+.type-name { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.3rem; }
+.type-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+/* ─── GENERATOR SECTION ─── */
+.generator { padding: 6rem 5%; background: var(--ink); }
+.generator .section-title { color: var(--white); }
+.generator .section-eyebrow { color: rgba(196,30,58,0.9); }
+
+.gen-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+
+.form-panel {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px; padding: 2rem;
+}
+.form-panel-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-style: italic;
+  color: rgba(255,255,255,0.8); margin-bottom: 1.5rem;
+  padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.field-group { margin-bottom: 1.2rem; }
+.field-label {
+  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold); display: block; margin-bottom: 0.4rem;
+}
+.field-input, .field-select, .field-textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--white);
+  padding: 0.75rem 1rem;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.9rem; border-radius: 2px;
+  outline: none; transition: border-color 0.2s;
+}
+.field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--accent); }
+.field-textarea { resize: vertical; min-height: 90px; }
+.field-select option { background: #1a1a1a; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* ─── PREVIEW PANEL ─── */
+.preview-panel {
+  background: var(--white);
+  border-radius: 4px; overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: 500px;
+}
+.preview-header {
+  background: var(--cream);
+  padding: 1rem 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.preview-header-title { font-size: 0.8rem; font-weight: 500; color: var(--muted); letter-spacing: 0.05em; }
+.preview-status {
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 2px;
+}
+.status-waiting { background: var(--cream); color: var(--muted); }
+.status-generating { background: rgba(184,134,11,0.15); color: var(--gold); }
+.status-ready { background: rgba(26,92,56,0.15); color: var(--success); }
+.status-error { background: rgba(196,30,58,0.15); color: var(--accent); }
+
+.preview-content {
+  flex: 1; padding: 2rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem; line-height: 1.7;
+  color: var(--ink); overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word;
+}
+.preview-placeholder {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; text-align: center; padding: 2rem;
+  color: var(--muted);
+}
+.preview-placeholder-icon { font-size: 3rem; opacity: 0.3; margin-bottom: 1rem; }
+.preview-placeholder p { font-size: 0.85rem; line-height: 1.6; }
+.preview-placeholder p span { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; display: block; margin-bottom: 0.5rem; color: var(--ink); }
+
+.preview-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 0.8rem; flex-wrap: wrap;
+  background: var(--cream);
+}
+.btn-sm {
+  padding: 0.5rem 1rem; font-size: 0.78rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 2px; cursor: pointer; border: none;
+  font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s;
+}
+.btn-download { background: var(--success); color: white; }
+.btn-download:hover { background: #144d2f; }
+.btn-copy { background: var(--cream); color: var(--ink); border: 1px solid var(--border); }
+.btn-copy:hover { background: var(--border); }
+.btn-pay {
+  background: var(--accent); color: white;
+  margin-left: auto;
+}
+.btn-pay:hover { background: #a01830; }
+
+/* ─── GENERATE BUTTON ─── */
+.generate-btn-wrap { margin-top: 1.5rem; }
+.generate-btn {
+  width: 100%;
+  background: var(--accent); color: var(--white);
+  border: none; padding: 1rem;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.85rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; border-radius: 2px;
+  transition: all 0.3s; display: flex;
+  align-items: center; justify-content: center; gap: 0.5rem;
+}
+.generate-btn:hover { background: #a01830; }
+.generate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ─── PRICING ─── */
+.pricing { padding: 6rem 5%; background: var(--cream); text-align: center; }
+.price-box {
+  max-width: 400px; margin: 3rem auto 0;
+  background: var(--white);
+  border: 1px solid var(--border); border-radius: 4px;
+  overflow: hidden;
+}
+.price-header {
+  background: var(--ink); padding: 2rem;
+  font-family: 'Playfair Display', serif;
+}
+.price-amount {
+  font-size: 3.5rem; font-weight: 700; color: var(--white); line-height: 1;
+}
+.price-amount span { font-size: 1.2rem; color: rgba(255,255,255,0.5); vertical-align: top; margin-top: 0.5rem; display: inline-block; }
+.price-per { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 0.3rem; font-family: 'IBM Plex Sans', sans-serif; }
+.price-features { padding: 2rem; }
+.price-feature {
+  display: flex; align-items: center; gap: 0.8rem;
+  font-size: 0.9rem; padding: 0.6rem 0;
+  border-bottom: 1px solid var(--cream);
+}
+.price-feature::before { content: '✓'; color: var(--success); font-weight: 700; }
+.price-cta { padding: 0 2rem 2rem; }
+
+/* ─── TYPES NOTICE ─── */
+.notice-types-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem; margin-top: 1rem;
+}
+.notice-type-pill {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  background: var(--paper); border: 1px solid var(--border);
+  border-radius: 2px; font-size: 0.85rem;
+}
+.notice-type-pill::before { content: '⚖'; font-size: 0.9rem; }
+
+/* ─── SPINNER ─── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner.show { display: block; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--ink); padding: 2rem 5%;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-logo { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--white); }
+.footer-logo span { color: var(--accent); }
+.footer-note { font-size: 0.75rem; color: rgba(255,255,255,0.35); }
+.footer-disclaimer { font-size: 0.7rem; color: rgba(255,255,255,0.25); max-width: 400px; line-height: 1.5; }
+
+/* ─── LOADING OVERLAY ─── */
+.loading-bar {
+  position: fixed; top: 56px; left: 0; right: 0; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform 2s ease; z-index: 200;
+}
+.loading-bar.active { transform: scaleX(0.9); }
+.loading-bar.done { transform: scaleX(1); opacity: 0; transition: transform 0.3s, opacity 0.3s 0.3s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .gen-layout { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+  .hero-stats { gap: 2rem; }
+  footer { flex-direction: column; text-align: center; }
+}
+
+/* ─── TYPEWRITER ─── */
+.typewriter::after {
+  content: '|'; animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div class="loading-bar" id="loadingBar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Legal<span>Draft</span>.in</div>
+  <div class="nav-badge">AI Powered · India</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">AI Legal Notice Generator</div>
+  <h1>Professional Legal Notices<br>in <em>60 Seconds</em></h1>
+  <p class="hero-sub">No lawyer. No waiting. No ₹5,000 fees. Generate court-ready legal notices using AI — for ₹199 per notice.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">₹199<span></span></div>
+      <div class="hero-stat-label">Per Notice</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">60<span>sec</span></div>
+      <div class="hero-stat-label">Generation Time</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">12<span>+</span></div>
+      <div class="hero-stat-label">Notice Types</div>
+    </div>
+  </div>
+  <a href="#generator" class="btn-primary">Generate Your Notice →</a>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="section-eyebrow">Simple Process</div>
+  <h2 class="section-title">How It <em>Works</em></h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Choose Notice Type</h3>
+      <p>Select from 12+ notice types — consumer complaint, rent recovery, employment, cheque bounce and more.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Fill Your Details</h3>
+      <p>Enter your name, the receiver's details, the issue, and your demand. Takes 2 minutes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>AI Generates Notice</h3>
+      <p>Our AI instantly drafts a professional legal notice with correct IPC/CPC references and formal language.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Pay & Download</h3>
+      <p>Pay ₹199 via UPI or card. Download your notice as PDF. Print, sign, and send.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NOTICE TYPES -->
+<section class="types">
+  <div class="section-eyebrow">What We Cover</div>
+  <h2 class="section-title">12+ <em>Notice Types</em></h2>
+  <div class="types-grid">
+    <div class="type-card"><div class="type-icon">🏠</div><div class="type-name">Rent Recovery</div><div class="type-desc">Unpaid rent, illegal eviction, deposit disputes</div></div>
+    <div class="type-card"><div class="type-icon">💼</div><div class="type-name">Employment</div><div class="type-desc">Wrongful termination, unpaid salary, PF disputes</div></div>
+    <div class="type-card"><div class="type-icon">🏦</div><div class="type-name">Cheque Bounce</div><div class="type-desc">Section 138 NI Act notices for dishonoured cheques</div></div>
+    <div class="type-card"><div class="type-icon">🛒</div><div class="type-name">Consumer Complaint</div><div class="type-desc">Defective product, service deficiency, fraud</div></div>
+    <div class="type-card"><div class="type-icon">🤝</div><div class="type-name">Contract Breach</div><div class="type-desc">Agreement violations, non-performance, damages</div></div>
+    <div class="type-card"><div class="type-icon">💰</div><div class="type-name">Money Recovery</div><div class="type-desc">Loan recovery, unpaid dues, debt collection</div></div>
+    <div class="type-card"><div class="type-icon">🏗️</div><div class="type-name">Property Dispute</div><div class="type-desc">Encroachment, boundary disputes, ownership</div></div>
+    <div class="type-card"><div class="type-icon">📱</div><div class="type-name">Online Fraud</div><div class="type-desc">E-commerce fraud, digital scams, cyber crime</div></div>
+    <div class="type-card"><div class="type-icon">🎓</div><div class="type-name">Education</div><div class="type-desc">Fee refund, unfair dismissal, certificate issues</div></div>
+    <div class="type-card"><div class="type-icon">🏥</div><div class="type-name">Medical Negligence</div><div class="type-desc">Wrong treatment, hospital negligence, billing</div></div>
+    <div class="type-card"><div class="type-icon">🚗</div><div class="type-name">Insurance Claim</div><div class="type-desc">Rejected claims, delayed settlement, underpayment</div></div>
+    <div class="type-card"><div class="type-icon">📝</div><div class="type-name">Custom Notice</div><div class="type-desc">Describe any situation — AI will draft it</div></div>
+  </div>
+</section>
+
+<!-- GENERATOR -->
+<section class="generator" id="generator">
+  <div class="section-eyebrow">Generate Now</div>
+  <h2 class="section-title">Draft Your <em>Legal Notice</em></h2>
+
+  <div class="gen-layout">
+    <!-- FORM -->
+    <div class="form-panel">
+      <div class="form-panel-title">Enter Your Details</div>
+
+      <div class="field-group">
+        <label class="field-label">Notice Type</label>
+        <select class="field-select" id="noticeType">
+          <option value="">Select notice type...</option>
+          <option value="Rent Recovery">Rent Recovery</option>
+          <option value="Cheque Bounce (Section 138 NI Act)">Cheque Bounce (Section 138 NI Act)</option>
+          <option value="Consumer Complaint">Consumer Complaint</option>
+          <option value="Employment — Unpaid Salary / Wrongful Termination">Employment — Unpaid Salary / Wrongful Termination</option>
+          <option value="Contract Breach">Contract Breach</option>
+          <option value="Money Recovery / Loan">Money Recovery / Loan</option>
+          <option value="Property Dispute / Encroachment">Property Dispute / Encroachment</option>
+          <option value="Online Fraud / E-commerce Cheating">Online Fraud / E-commerce Cheating</option>
+          <option value="Insurance Claim Rejection">Insurance Claim Rejection</option>
+          <option value="Medical Negligence">Medical Negligence</option>
+          <option value="Education — Fee Refund / Certificate Issue">Education — Fee Refund / Certificate Issue</option>
+          <option value="Custom / Other">Custom / Other — I'll describe my situation</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Your Full Name</label>
+          <input type="text" class="field-input" id="senderName" placeholder="Rahul Sharma">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Your City</label>
+          <input type="text" class="field-input" id="senderCity" placeholder="Mumbai">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Your Address</label>
+        <input type="text" class="field-input" id="senderAddress" placeholder="Flat 4B, Sunshine Apartments, Andheri West">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Receiver's Name & Designation</label>
+        <input type="text" class="field-input" id="receiverName" placeholder="Mr. Suresh Patel / ABC Company Pvt. Ltd.">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Receiver's Address</label>
+        <input type="text" class="field-input" id="receiverAddress" placeholder="Full address of the person / company">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Describe the Issue in Detail</label>
+        <textarea class="field-textarea" id="issueDetails" placeholder="Explain exactly what happened — dates, amounts, agreements, what they did or failed to do..."></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Your Demand / Relief Sought</label>
+          <input type="text" class="field-input" id="demand" placeholder="Pay ₹50,000 within 15 days">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Compliance Deadline</label>
+          <select class="field-select" id="deadline">
+            <option value="7 days">7 days</option>
+            <option value="15 days" selected>15 days</option>
+            <option value="30 days">30 days</option>
+            <option value="48 hours">48 hours (urgent)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="generate-btn-wrap">
+        <button class="generate-btn" id="generateBtn" onclick="generateNotice()">
+          <div class="spinner" id="spinner"></div>
+          <span id="btnText">⚖ Generate Legal Notice</span>
+        </button>
+      </div>
+
+      <p style="font-size:0.72rem;color:rgba(255,255,255,0.3);margin-top:0.8rem;line-height:1.5;text-align:center;">
+        Preview is free. Pay ₹199 to download full PDF notice.
+      </p>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="preview-header">
+        <div class="preview-header-title">Notice Preview</div>
+        <div class="preview-status status-waiting" id="previewStatus">Waiting for input</div>
+      </div>
+
+      <div class="preview-content" id="previewContent">
+        <div class="preview-placeholder">
+          <div class="preview-placeholder-icon">⚖️</div>
+          <p>
+            <span>Your legal notice will appear here</span>
+            Fill in your details on the left and click Generate. Preview is instant and free.
+          </p>
+        </div>
+      </div>
+
+      <div class="preview-footer">
+        <button class="btn-sm btn-copy" onclick="copyNotice()" id="copyBtn" style="display:none">Copy Text</button>
+        <button class="btn-sm btn-download" onclick="downloadPDF()" id="downloadBtn" style="display:none">⬇ Download PDF</button>
+        <button class="btn-sm btn-pay" onclick="handlePayment()" id="payBtn" style="display:none">Pay ₹199 & Download</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing">
+  <div class="section-eyebrow">Simple Pricing</div>
+  <h2 class="section-title">One Notice, One <em>Price</em></h2>
+  <div class="price-box">
+    <div class="price-header">
+      <div class="price-amount"><span>₹</span>199</div>
+      <div class="price-per">per legal notice</div>
+    </div>
+    <div class="price-features">
+      <div class="price-feature">AI-generated, court-ready language</div>
+      <div class="price-feature">Correct IPC / CPC / NI Act references</div>
+      <div class="price-feature">Instant generation — no waiting</div>
+      <div class="price-feature">Download as PDF immediately</div>
+      <div class="price-feature">Preview free before paying</div>
+      <div class="price-feature">UPI, cards, netbanking accepted</div>
+    </div>
+    <div class="price-cta">
+      <a href="#generator" class="btn-primary" style="width:100%;text-align:center;display:block">Generate Your Notice →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Legal<span>Draft</span>.in</div>
+  <div class="footer-disclaimer">This tool generates AI-assisted draft notices for informational purposes. For complex legal matters, consult a qualified advocate.</div>
+  <div class="footer-note">© 2024 LegalDraft.in</div>
+</footer>
+
+<script>
+let generatedNotice = '';
+let isPaid = false;
+
+async function generateNotice() {
+  const noticeType = document.getElementById('noticeType').value;
+  const senderName = document.getElementById('senderName').value;
+  const senderCity = document.getElementById('senderCity').value;
+  const senderAddress = document.getElementById('senderAddress').value;
+  const receiverName = document.getElementById('receiverName').value;
+  const receiverAddress = document.getElementById('receiverAddress').value;
+  const issueDetails = document.getElementById('issueDetails').value;
+  const demand = document.getElementById('demand').value;
+  const deadline = document.getElementById('deadline').value;
+
+  if (!noticeType || !senderName || !receiverName || !issueDetails || !demand) {
+    alert('Please fill in all required fields: Notice Type, Your Name, Receiver Name, Issue Details, and Your Demand.');
+    return;
+  }
+
+  // UI state
+  const btn = document.getElementById('generateBtn');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btnText');
+  const previewContent = document.getElementById('previewContent');
+  const previewStatus = document.getElementById('previewStatus');
+  const loadingBar = document.getElementById('loadingBar');
+
+  btn.disabled = true;
+  spinner.classList.add('show');
+  btnText.textContent = 'Generating...';
+  previewStatus.className = 'preview-status status-generating';
+  previewStatus.textContent = 'Generating...';
+  loadingBar.classList.add('active');
+  previewContent.innerHTML = '<div style="padding:2rem;color:#6B6560;font-family:\'IBM Plex Mono\',monospace;font-size:0.8rem;">Drafting your legal notice...<br><br>Referencing applicable Indian laws...<br>Formatting notice structure...</div>';
+
+  const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const prompt = `You are a senior Indian legal advocate with 20 years of experience drafting legal notices. Draft a formal legal notice based on the details below.
+
+IMPORTANT FORMATTING RULES:
+- Use proper Indian legal notice format
+- Include the date, sender details, receiver details
+- Use correct legal language and relevant Indian law references (IPC, CPC, Consumer Protection Act, NI Act, etc. as applicable)
+- Include a clear statement of facts
+- Include legal demand with specific deadline
+- Include consequences of non-compliance
+- End with proper signature block
+- Make it firm, professional, and legally intimidating
+- Output ONLY the notice text, no explanations
+
+Notice Details:
+Date: ${today}
+Notice Type: ${noticeType}
+Sender Name: ${senderName}
+Sender Address: ${senderAddress || 'Address to be filled'}
+Sender City: ${senderCity || 'City to be filled'}
+Receiver Name / Entity: ${receiverName}
+Receiver Address: ${receiverAddress || 'Address to be filled'}
+Issue / Facts: ${issueDetails}
+Demand / Relief: ${demand}
+Compliance Deadline: ${deadline}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    generatedNotice = data.content?.[0]?.text || '';
+
+    if (!generatedNotice) throw new Error('No content returned');
+
+    // Show preview (blurred after halfway for paywall effect)
+    const lines = generatedNotice.split('\n');
+    const half = Math.floor(lines.length * 0.55);
+    const visiblePart = lines.slice(0, half).join('\n');
+    const hiddenLines = lines.length - half;
+
+    previewContent.innerHTML = `<div style="white-space:pre-wrap;word-break:break-word">${escapeHtml(visiblePart)}</div>
+<div style="filter:blur(4px);opacity:0.4;pointer-events:none;white-space:pre-wrap;word-break:break-word;margin-top:4px">${escapeHtml(lines.slice(half).join('\n'))}</div>
+<div style="background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,1));position:absolute;bottom:60px;left:0;right:0;height:80px;pointer-events:none"></div>
+<div style="text-align:center;padding:1.5rem;background:white;border-top:1px solid #E0D8CC;position:sticky;bottom:0">
+  <div style="font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;color:#0D0D0D;margin-bottom:0.5rem">Notice preview — ${hiddenLines} lines hidden</div>
+  <div style="font-size:0.8rem;color:#6B6560">Pay ₹199 to unlock the full notice + download as PDF</div>
+</div>`;
+    previewContent.style.position = 'relative';
+
+    previewStatus.className = 'preview-status status-ready';
+    previewStatus.textContent = 'Preview Ready';
+
+    document.getElementById('copyBtn').style.display = 'none';
+    document.getElementById('downloadBtn').style.display = 'none';
+    document.getElementById('payBtn').style.display = 'inline-block';
+
+    loadingBar.classList.remove('active');
+    loadingBar.classList.add('done');
+    setTimeout(() => loadingBar.classList.remove('done'), 800);
+
+  } catch (err) {
+    previewStatus.className = 'preview-status status-error';
+    previewStatus.textContent = 'Error — Try again';
+    previewContent.innerHTML = `<div style="padding:2rem;color:#C41E3A;font-size:0.85rem">Something went wrong. Please check your details and try again.<br><br><small style="color:#6B6560">${err.message}</small></div>`;
+    loadingBar.classList.remove('active');
+  }
+
+  btn.disabled = false;
+  spinner.classList.remove('show');
+  btnText.textContent = '⚖ Generate Legal Notice';
+}
+
+function handlePayment() {
+  // In production: integrate Razorpay here
+  // For demo, simulate payment success
+  const confirmed = confirm('This will redirect to payment.\n\nFor demo: Click OK to simulate ₹199 payment success and unlock full notice.\n\n(In production: integrate Razorpay here)');
+  if (confirmed) {
+    isPaid = true;
+    unlockFullNotice();
+  }
+}
+
+function unlockFullNotice() {
+  const previewContent = document.getElementById('previewContent');
+  previewContent.style.position = '';
+  previewContent.innerHTML = `<div style="white-space:pre-wrap;word-break:break-word;padding-bottom:1rem">${escapeHtml(generatedNotice)}</div>`;
+
+  document.getElementById('payBtn').style.display = 'none';
+  document.getElementById('copyBtn').style.display = 'inline-block';
+  document.getElementById('downloadBtn').style.display = 'inline-block';
+
+  document.getElementById('previewStatus').className = 'preview-status status-ready';
+  document.getElementById('previewStatus').textContent = '✓ Unlocked';
+}
+
+function copyNotice() {
+  if (!generatedNotice || !isPaid) return;
+  navigator.clipboard.writeText(generatedNotice).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Text', 2000);
+  });
+}
+
+function downloadPDF() {
+  if (!generatedNotice || !isPaid) return;
+  // Simple print-to-PDF approach
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>Legal Notice</title>
+<style>
+body{font-family:'Courier New',monospace;font-size:12pt;line-height:1.8;margin:2.5cm;color:#000}
+h1{font-size:14pt;text-align:center;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2rem}
+pre{white-space:pre-wrap;word-break:break-word;font-family:'Courier New',monospace;font-size:11pt;line-height:1.9}
+.footer{margin-top:3rem;font-size:9pt;color:#666;border-top:1px solid #ccc;padding-top:1rem}
+@media print{.no-print{display:none}}
+</style></head><body>
+<div class="no-print" style="background:#f0f0f0;padding:1rem;margin-bottom:2rem;font-family:sans-serif">
+<button onclick="window.print()" style="background:#C41E3A;color:white;border:none;padding:0.5rem 1.5rem;cursor:pointer;font-size:14px">Print / Save as PDF</button>
+<span style="margin-left:1rem;color:#666;font-size:13px">Use your browser's Print function → Save as PDF</span>
+</div>
+<pre>${escapeHtml(generatedNotice)}</pre>
+<div class="footer">Generated by LegalDraft.in — AI Legal Notice Generator | For informational purposes only</div>
+</body></html>`);
+  win.document.close();
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
